@@ -1,0 +1,188 @@
+C51 COMPILER V9.60.7.0   KEYPAD_INTERFACE                                                  03/11/2024 14:24:16 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE KEYPAD_INTERFACE
+OBJECT MODULE PLACED IN .\Objects\Keypad_Interface.obj
+COMPILER INVOKED BY: C:\Users\DELL\OneDrive\Desktop\C51\BIN\C51.EXE ..\..\..\..\Downloads\Keypad_Interface.c OPTIMIZE(8,
+                    -SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\Keypad_Interface.lst) TABS(2) OBJECT(.\Objects\Keypad_Interface.obj)
+
+line level    source
+
+   1          #include<at89c5131.h>
+   2          #include<string.h>
+   3          #include"Text_Write.h"
+   4          #include"Music_note.h"
+   5          int Read;
+   6          int Row;
+   7          int Col;
+   8          int x;
+   9          struct Out1{
+  10            int freq;
+  11            char out[3];
+  12          } Output;
+  13          char letter[4][4] = {'3','2','1','0','7','6','5','4','B','A','9','8','F','E','D','C'};
+  14          x = 0x0F;
+  15          
+  16          void Read_Value(int x)
+  17          {
+  18   1        P3 = x;
+  19   1        Read = P3 & 0x0F;
+  20   1      }
+  21          
+  22          void Ground_Row()
+  23          {
+  24   1        Read_Value(x);
+  25   1        while(Read != x)
+  26   1          Read_Value(x);
+  27   1      }
+  28          
+  29          void Read_Col()
+  30          {
+  31   1        while(1)
+  32   1        {
+  33   2          Read_Value(x);
+  34   2          if(Read != x)
+  35   2            break;
+  36   2        }
+  37   1        
+  38   1        msdelay(20);
+  39   1        
+  40   1        Read_Value(x);
+  41   1        while(Read == x)
+  42   1          Read_Value(x);
+  43   1      }
+  44          
+  45          void Find_Row()
+  46          {
+  47   1        int row;
+  48   1        int d;
+  49   1        d = 1;
+  50   1        row = 0;
+  51   1        while(15 - d >= 7) 
+  52   1        {
+  53   2          Read_Value((((15 - d)*16)+15));
+  54   2          if(Read == 0x0F)
+C51 COMPILER V9.60.7.0   KEYPAD_INTERFACE                                                  03/11/2024 14:24:16 PAGE 2   
+
+  55   2          {
+  56   3            row++;
+  57   3            d *= 2;
+  58   3          }
+  59   2          else
+  60   2            break;
+  61   2          
+  62   2          Row = row;
+  63   2        }
+  64   1      }
+  65          
+  66          void Find_Col()
+  67          {
+  68   1        int col;
+  69   1        col = 3;
+  70   1        while(Read & 1 != 0)
+  71   1        {
+  72   2          Read>>=1;
+  73   2          col--;
+  74   2        }
+  75   1        
+  76   1        Col = col;
+  77   1      }
+  78          
+  79          void Output_func()
+  80          {
+  81   1        char k;
+  82   1        k = letter[Row][Col];
+  83   1        switch(k)
+  84   1        {
+  85   2          case '1':
+  86   2            Output.freq = 240;
+  87   2            strcpy(Output.out, "Sa");
+  88   2            break;
+  89   2          
+  90   2          case '2':
+  91   2            Output.freq = 270;
+  92   2            strcpy(Output.out, "Re");
+  93   2            break;
+  94   2          
+  95   2          case '3':
+  96   2            Output.freq = 300;
+  97   2            strcpy(Output.out, "Ga");
+  98   2            break;
+  99   2          
+ 100   2          case '4':
+ 101   2            Output.freq = 320;
+ 102   2            strcpy(Output.out, "Ma");
+ 103   2            break;
+ 104   2          
+ 105   2          case '5':
+ 106   2            Output.freq = 360;
+ 107   2            strcpy(Output.out, "Pa");
+ 108   2            break;
+ 109   2          
+ 110   2          case '6':
+ 111   2            Output.freq = 400;
+ 112   2            strcpy(Output.out, "Dha");
+ 113   2            break;
+ 114   2          
+ 115   2          case '7':
+ 116   2            Output.freq = 450;
+C51 COMPILER V9.60.7.0   KEYPAD_INTERFACE                                                  03/11/2024 14:24:16 PAGE 3   
+
+ 117   2            strcpy(Output.out, "Ni");
+ 118   2            break;
+ 119   2          
+ 120   2          case '8':
+ 121   2            Output.freq = 480;
+ 122   2            strcpy(Output.out, "Sa");
+ 123   2            break;
+ 124   2          
+ 125   2          case '9':
+ 126   2            Output.freq = 0;
+ 127   2            strcpy(Output.out, "Sil");
+ 128   2            break;
+ 129   2          
+ 130   2          default:
+ 131   2            Output.freq = 0;
+ 132   2            strcpy(Output.out, "#$%");
+ 133   2        }
+ 134   1        
+ 135   1        lcd_init();
+ 136   1        lcd_cmd(0x80);
+ 137   1        lcd_write_string(Output.out);
+ 138   1        
+ 139   1        
+ 140   1      }
+ 141          
+ 142          void Music_func()
+ 143          {
+ 144   1        start(Output.freq);
+ 145   1      }
+ 146          
+ 147          void main(void)
+ 148          {
+ 149   1        while(1)
+ 150   1        {
+ 151   2          Row = 0;
+ 152   2          Col = 3;
+ 153   2          Ground_Row();
+ 154   2          Read_Col();
+ 155   2          Find_Row();
+ 156   2          Find_Col();
+ 157   2          Output_func();
+ 158   2          Music_func();
+ 159   2        }
+ 160   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    744    ----
+   CONSTANT SIZE    =     30    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     31       3
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

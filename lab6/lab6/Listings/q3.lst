@@ -1,0 +1,104 @@
+C51 COMPILER V9.60.7.0   Q3                                                                02/19/2024 16:02:59 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE Q3
+OBJECT MODULE PLACED IN .\Objects\q3.obj
+COMPILER INVOKED BY: C:\Users\DELL\OneDrive\Desktop\C51\BIN\C51.EXE q3.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRI
+                    -NT(.\Listings\q3.lst) TABS(2) OBJECT(.\Objects\q3.obj)
+
+line level    source
+
+   1          #include <at89c5131.h>
+   2          
+   3          int count = 0;
+   4          int high = 0xEF;
+   5          int low = 0xBA;
+   6          sbit LED1= P0^7;
+   7          
+   8          
+   9          void timer0_isr () interrupt 1
+  10          {
+  11   1         LED1 = ~LED1;
+  12   1         //Reload values for TH0 and TL0. Start timer 0.
+  13   1        TH0 = high; 
+  14   1        TL0 = low;
+  15   1      }
+  16          
+  17          void timer1_isr () interrupt 3
+  18          {
+  19   1         //LED2 = ~LED2;
+  20   1         //Reload values for TH1 and TL1. Start timer 1.
+  21   1        count = count+1;
+  22   1         TH1 =  0xD8;
+  23   1        TL1 =  0xF0;
+  24   1      }
+  25          
+  26          //Main function
+  27          void main(void)
+  28          { 
+  29   1      
+  30   1        TMOD = 0x11; //mode 1 timer 0 and timer 1
+  31   1        TH0 = high;  //Values for Timer 0 TH0
+  32   1        TH1 =  0xD8; //Values for Timer 1 TH1
+  33   1        TL0 = low; //Values for Timer 0 TL0
+  34   1        TL1 =  0xF0; //Values for Timer 1 TL1
+  35   1        ET0 = 1; //activate interrupts for both timers
+  36   1        ET1 = 1;
+  37   1        EA = 1;  //activate global interrupts
+  38   1        TR0 = 1; //start timer 0
+  39   1        TR1 = 1; //start timer 1
+  40   1        
+  41   1        while(1){
+  42   2          if(count == 1){
+  43   3            high = 0xEF;
+  44   3            low = 0xBA;
+  45   3          }
+  46   2          else if(count==100){
+  47   3            high = 0xF1;  //Values for Timer 0 TH0
+  48   3            low = 0x89; //Values for Timer 0 TL0
+  49   3          }
+  50   2          else if(count==250){
+  51   3            high = 0xF2; 
+  52   3            low = 0xFB; 
+  53   3          }
+  54   2          else if(count==450){
+C51 COMPILER V9.60.7.0   Q3                                                                02/19/2024 16:02:59 PAGE 2   
+
+  55   3            high = 0xF3; 
+  56   3            low = 0xCB; 
+  57   3          }
+  58   2          else if(count==550){
+  59   3            high = 0xF5; 
+  60   3            low = 0x26; 
+  61   3          }
+  62   2          else if(count==750){
+  63   3            high = 0xF6; 
+  64   3            low = 0x3C; 
+  65   3          }
+  66   2          else if(count==900){
+  67   3            high = 0xF7; 
+  68   3            low = 0x52; 
+  69   3          }
+  70   2          else if(count==1100){
+  71   3            high = 0xF7; 
+  72   3            low = 0xDD; 
+  73   3          }
+  74   2          else if(count==1200){
+  75   3          count = 0;
+  76   3          }
+  77   2        }
+  78   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    258    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      6    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

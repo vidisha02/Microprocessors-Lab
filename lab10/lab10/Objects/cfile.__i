@@ -1,0 +1,1 @@
+"cfile.c" OPTIMIZE (8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\cfile.lst) TABS (2) OBJECT(.\Objects\cfile.obj)
